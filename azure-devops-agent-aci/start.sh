@@ -124,4 +124,11 @@ print_header "4. Running Azure Pipelines agent..."
 
 # `exec` the node runtime so it's aware of TERM and INT signals
 # AgentService.js understands how to handle agent self-update and restart
-exec ./externals/node/bin/node ./bin/AgentService.js interactive --once
+for node in ./externals/{node,node24,node20_1}/bin/node; do
+  if [[ -x "$node" ]] && "$node" --version >/dev/null 2>&1; then
+    exec "$node" ./bin/AgentService.js interactive --once
+  fi
+done
+
+echo "error: no compatible bundled Node.js runtime found for the Azure Pipelines agent" >&2
+exit 1
